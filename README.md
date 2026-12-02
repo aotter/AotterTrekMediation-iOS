@@ -2,10 +2,10 @@
 
 Lets Google Mobile Ads (AdMob and Google Ad Manager) and AppLovin MAX serve AotterTrek native and banner ads. Both
 adapters are pure Objective-C static frameworks built on the public API of
-[AotterTrekSDK](https://github.com/aotter/AotterTrekSDK-iOS) 5.0.1 or later; they embed neither the ad network
+[AotterTrekSDK](https://github.com/aotter/AotterTrekSDK-iOS) 5.0.2 or later; they embed neither the ad network
 SDKs nor the AotterTrek SDK, so your app keeps deciding those versions.
 
-- **Requirements**: iOS 15 or later, AotterTrekSDK 5.0.1 or later (same major version with SPM), and Google Mobile Ads 12.x or 13.x, or AppLovin SDK 13.x.
+- **Requirements**: iOS 15 or later, AotterTrekSDK 5.0.2 or later (same major version with SPM), and Google Mobile Ads 12.x or 13.x, or AppLovin SDK 13.x.
 
 ## Install
 
@@ -75,10 +75,10 @@ its media itself) and does not register its `callToActionView`. A button there t
 does not reach the ad: turn off the button's user interaction (`isUserInteractionEnabled = false`) or show the
 call-to-action text in a label.
 
-Per-request values are optional. `AotterTrekGADMediationExtras` reaches only `AotterTrekGADMediaAdapter`; the earlier
-class names keep reading `category`, `contentUrl` and `contentTitle` from `GADCustomEventExtras` (`CustomEventExtras`
-in Swift): set them with `setExtras(_:forLabel:)` under the custom event's label in the console, then register them
-on the request. Match the extras to the class your console names:
+Per-request values are optional. Registered on a request, `AotterTrekGADMediationExtras` reaches only
+`AotterTrekGADMediaAdapter`; the earlier class names keep reading `category`, `contentUrl` and `contentTitle` from
+`GADCustomEventExtras` (`CustomEventExtras` in Swift): set them with `setExtras(_:forLabel:)` under the custom event's
+label in the console, then register them on the request. Match the extras to the class your console names:
 
 ```swift
 let extras = AotterTrekGADMediationExtras()
@@ -88,6 +88,24 @@ extras.contentTitle = "…"
 let request = Request()
 request.register(extras)
 ```
+
+When the request is not yours to build, as when a wrapper around Google Mobile Ads builds it and leaves you no way to
+register extras, store default values instead:
+
+```swift
+let defaults = AotterTrekGADMediationExtras()
+defaults.category = "news"
+AotterTrekGADMediationExtras.setDefaultExtras(defaults, forPlace: nil)            // for every place
+AotterTrekGADMediationExtras.setDefaultExtras(defaults, forPlace: "<place uid>")  // for one place
+AotterTrekGADMediationExtras.setDefaultExtras(nil, forPlace: nil)                 // clears the first one
+```
+
+The adapter reads the defaults when a load reaches it, so store them before you load. Each of the three values is
+resolved by itself: the request's own value when it is not empty, then the default for the load's place, then the
+default for every place. The place is the place uid in the custom event's parameter (`adPlace`), not the ad unit ID.
+Storing a default again replaces all three of its values. The defaults apply to native ads and banners, under every
+class name above. They are kept in memory and stay in effect for every later load until you store them again or clear
+them: clear the values that belong to one screen when you leave it, and store them again after a launch.
 
 ### Banner size
 
@@ -176,4 +194,4 @@ network or loading the first ad: the adapter's own initialisation would clear th
 
 ## Support
 
-sdk@aotter.net
+robert.hsueh@aotter.net

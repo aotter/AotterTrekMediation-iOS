@@ -1,5 +1,18 @@
 # Changelog
 
+## 5.0.2 (102)
+
+### Added
+- `+[AotterTrekGADMediationExtras setDefaultExtras:forPlace:]` (`AotterTrekGADMediationExtras.setDefaultExtras(_:forPlace:)`
+  in Swift): default category, content URL and content title for the Google Mobile Ads loads whose request carries
+  none, for one place or for every place. It serves apps that cannot register extras on the request, such as those
+  that load ads through a wrapper around Google Mobile Ads. A value on the request still wins, and an app that stores
+  no default sees no change.
+
+### Changed
+- This release requires AotterTrekSDK 5.0.2 or later. The pod and the Swift package declare the minimum.
+- The support contact in the README, the license and the pod's metadata is corrected.
+
 ## 5.0.1 (101)
 
 ### Added
